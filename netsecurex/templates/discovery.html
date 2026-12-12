@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Network Host Discovery{% endblock %}
+{% block page_title %}Network Host Discovery (Ping Sweep){% endblock %}
+{% block breadcrumb %}Network Audit / Host Discovery{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Configuration -->
+    <div class="col-lg-5">
+        <div class="cyber-card p-4">
+            <h6 class="fw-bold text-white mb-3">
+                <i class="bi bi-radar text-cyan me-2"></i> Host Sweep Parameters
+            </h6>
+
+            <div class="alert alert-danger bg-dark border-danger text-xs mb-3">
+                <i class="bi bi-shield-lock-fill me-1"></i> <strong>Scope Boundary:</strong> Strictly restricted to loopback and private subnets (e.g. <code>127.0.0.1</code>, <code>192.168.1.0/24</code>, <code>10.0.0.0/24</code>).
+            </div>
+
+            <form id="discoveryForm">
+                <div class="mb-3">
+                    <label for="discoveryTarget" class="form-label text-sm fw-medium text-light">Target IP or Subnet CIDR</label>
+                    <input type="text" id="discoveryTarget" class="form-control bg-dark border-secondary text-light font-monospace" placeholder="127.0.0.1 or 192.168.1.0/24" value="127.0.0.1" required>
+                    <div class="form-text text-xs text-muted">Use single host or private lab subnet CIDR.</div>
+                </div>
+
+                <div class="p-3 mb-3 rounded bg-surface border border-danger-subtle">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="authDiscoveryCheck" required>
+                        <label class="form-check-label text-sm text-light fw-semibold" for="authDiscoveryCheck">
+                            "I confirm that I have authorization to scan this target."
+                        </label>
+                    </div>
+                </div>
+
+                <div id="discoveryError" class="alert alert-danger d-none text-xs p-2 mb-3"></div>
+
+                <button type="submit" id="startDiscoveryBtn" class="btn btn-cyan w-100 py-2 fw-bold d-flex align-items-center justify-content-center">
+                    <i class="bi bi-search me-2"></i> Execute Host Discovery
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-lg-7">
+        <div class="cyber-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-white mb-0">
+                    <i class="bi bi-hdd-stack-fill text-cyan me-2"></i> Discovered Network Endpoints
+                </h6>
+                <span class="badge bg-secondary font-monospace" id="totalHostsBadge">0 Hosts Found</span>
+            </div>
+
+            <div id="discoveryLoading" class="text-center py-5 d-none">
+                <div class="spinner-border text-cyan mb-3" role="status"></div>
+                <h6 class="text-white">Probing Authorized Subnet with ICMP / ARP...</h6>
+            </div>
+
+            <div class="table-responsive flex-grow-1" id="discoveryTableContainer">
+                <table class="table table-cyber mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Hostname</th>
+                            <th>Status</th>
+                            <th>MAC Address</th>
+                            <th>NIC Vendor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="discoveryTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted text-xs">
+                                Submit target subnet and verify authorization to discover live hosts.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('discoveryForm');
+    const targetInput = document.getElementById('discoveryTarget');
+    const authCheck = document.getElementById('authDiscoveryCheck');
+    const btn = document.getElementById('startDiscoveryBtn');
+    const errorBox = document.getElementById('discoveryError');
+    const loading = document.getElementById('discoveryLoading');
+    const tableContainer = document.getElementById('discoveryTableContainer');
+    const tbody = document.getElementById('discoveryTableBody');
+    const badge = document.getElementById('totalHostsBadge');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.classList.add('d-none');
+
+        if (!authCheck.checked) {
+            errorBox.textContent = 'Authorization checkbox must be confirmed.';
+            errorBox.classList.remove('d-none');
+            return;
+        }
+
+        btn.disabled = true;
+        loading.classList.remove('d-none');
+        tableContainer.classList.add('d-none');
+
+        try {
+            const resp = await fetch('/api/discovery', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    target: targetInput.value.trim(),
+                    authorization_confirmed: true
+                })
+            });
+
+            const data = await resp.json();
+            if (!resp.ok || !data.success) {
+                errorBox.textContent = data.error || 'Host discovery failed.';
+                errorBox.classList.remove('d-none');
+                return;
+            }
+
+            badge.textContent = `${data.total_hosts} Hosts Found`;
+            if (data.hosts && data.hosts.length > 0) {
+                let html = '';
+                data.hosts.forEach(h => {
+                    html += `
+                        <tr>
+                            <td class="font-monospace text-cyan fw-bold">${h.ip_address}</td>
+                            <td class="font-monospace text-xs text-light">${h.hostname || 'unknown'}</td>
+                            <td><span class="badge bg-success-subtle text-success border border-success-subtle text-xs">${h.status.toUpperCase()}</span></td>
+                            <td class="font-monospace text-xs text-muted">${h.mac_address || 'N/A (Local / Loopback)'}</td>
+                            <td class="text-xs text-muted">${h.vendor || 'Local Interface'}</td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted text-xs">No active hosts responded.</td></tr>';
+            }
+
+        } catch (err) {
+            errorBox.textContent = 'Request failed: ' + err.message;
+            errorBox.classList.remove('d-none');
+        } finally {
+            btn.disabled = false;
+            loading.classList.add('d-none');
+            tableContainer.classList.remove('d-none');
+        }
+    });
+});
+</script>
+{% endblock %}

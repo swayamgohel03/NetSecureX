@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Service Analysis{% endblock %}
+{% block page_title %}Service & Daemon Analysis{% endblock %}
+{% block breadcrumb %}Network Audit / Service Analysis{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="cyber-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold text-white mb-1">
+                        <i class="bi bi-cpu-fill text-cyan me-2"></i> Service Detection & Analysis Engine
+                    </h6>
+                    <p class="text-muted text-xs mb-0">
+                        Rigorous contextual differentiation between empirical observation, configuration consideration, and hardening action.
+                    </p>
+                </div>
+                <button id="refreshServicesBtn" class="btn btn-outline-cyan btn-sm">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Scan & Analyze Localhost
+                </button>
+            </div>
+
+            <div class="alert alert-info bg-dark border-info text-xs mb-3">
+                <i class="bi bi-lightbulb-fill text-info me-1"></i>
+                <strong>Cybersecurity Insight:</strong> An open port indicates a listening network service, NOT inherently an exploitable vulnerability. Security engineering requires evaluating transport layer encryption, daemon version vulnerability history, and authorization requirements.
+            </div>
+
+            <div id="serviceLoading" class="text-center py-4 d-none">
+                <div class="spinner-border text-cyan mb-2" role="status"></div>
+                <div class="text-muted text-xs">Analyzing listening services on localhost...</div>
+            </div>
+
+            <div class="table-responsive" id="serviceTableArea">
+                <table class="table table-cyber mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Port / Proto</th>
+                            <th>Identified Service</th>
+                            <th>Empirical Observation</th>
+                            <th>Security Consideration</th>
+                            <th>Recommended Hardening</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesBody">
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted text-xs">
+                                Click "Scan & Analyze Localhost" or run a scan from the Network Scanner to populate detailed service analysis.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('refreshServicesBtn');
+    const loading = document.getElementById('serviceLoading');
+    const tbody = document.getElementById('servicesBody');
+
+    btn.addEventListener('click', runServiceCheck);
+
+    async function runServiceCheck() {
+        loading.classList.remove('d-none');
+        btn.disabled = true;
+
+        try {
+            const resp = await fetch('/api/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    target: '127.0.0.1',
+                    scan_type: 'quick',
+                    authorization_confirmed: true
+                })
+            });
+
+            const data = await resp.json();
+            if (data.services_analysis && data.services_analysis.length > 0) {
+                let html = '';
+                data.services_analysis.forEach(s => {
+                    html += `
+                        <tr>
+                            <td class="font-monospace fw-bold text-cyan">${s.port_number}/${s.protocol}</td>
+                            <td><span class="badge bg-secondary text-uppercase">${s.service_name}</span></td>
+                            <td class="text-xs text-light">${s.observation}</td>
+                            <td class="text-xs text-warning">${s.security_concern}</td>
+                            <td class="text-xs text-emerald">${s.recommendation}</td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted text-xs">No active listening ports detected on localhost.</td></tr>';
+            }
+        } catch (e) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger text-xs">Analysis error: ${e.message}</td></tr>`;
+        } finally {
+            loading.classList.add('d-none');
+            btn.disabled = false;
+        }
+    }
+});
+</script>
+{% endblock %}

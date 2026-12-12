@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Cybersecurity Dashboard{% endblock %}
+{% block page_title %}Security Operations Dashboard{% endblock %}
+{% block breadcrumb %}Overview / Security Posture{% endblock %}
+
+{% block action_button %}
+<a href="{{ url_for('scanner.network_scanner_page') }}" class="btn btn-cyan btn-sm">
+    <i class="bi bi-play-circle-fill me-1"></i> New Port Scan
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Scanner Status Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="cyber-card p-3 d-flex flex-wrap align-items-center justify-content-between">
+            <div class="d-flex align-items-center mb-2 mb-md-0">
+                <span class="badge {% if nmap_installed %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-warning border border-warning-subtle{% endif %} p-2 me-3">
+                    <i class="bi {% if nmap_installed %}bi-check-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %} fs-5"></i>
+                </span>
+                <div>
+                    <h6 class="mb-0 text-white fw-bold">Nmap Security Engine Status</h6>
+                    <small class="text-muted font-monospace">{{ nmap_version }}</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 text-xs">
+                    <i class="bi bi-shield-lock-fill me-1"></i> AUTHORIZED USE ONLY: RFC 1918 LABS
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Cybersecurity Metrics Cards -->
+<div class="row g-3 mb-4">
+    <!-- Total Scans -->
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="cyber-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-muted text-uppercase fw-semibold">Total Scans</div>
+                    <h2 class="fw-bold text-white mt-1 mb-0 font-monospace" id="metric-total-scans">{{ stats.total_scans }}</h2>
+                </div>
+                <div class="p-2 bg-surface-elevated text-cyan rounded-3">
+                    <i class="bi bi-hdd-network fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Recorded in SQLite database</div>
+        </div>
+    </div>
+
+    <!-- Hosts Discovered -->
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="cyber-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-muted text-uppercase fw-semibold">Hosts Discovered</div>
+                    <h2 class="fw-bold text-white mt-1 mb-0 font-monospace" id="metric-hosts">{{ stats.hosts_discovered }}</h2>
+                </div>
+                <div class="p-2 bg-surface-elevated text-info rounded-3">
+                    <i class="bi bi-laptop fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Unique IP endpoints reached</div>
+        </div>
+    </div>
+
+    <!-- Open Ports -->
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="cyber-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-muted text-uppercase fw-semibold">Open Ports</div>
+                    <h2 class="fw-bold text-emerald mt-1 mb-0 font-monospace" id="metric-open-ports">{{ stats.open_ports }}</h2>
+                </div>
+                <div class="p-2 bg-surface-elevated text-success rounded-3">
+                    <i class="bi bi-door-open-fill fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Active TCP listening sockets</div>
+        </div>
+    </div>
+
+    <!-- Services Detected -->
+    <div class="col-6 col-md-4 col-xl-3">
+        <div class="cyber-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-muted text-uppercase fw-semibold">Services Detected</div>
+                    <h2 class="fw-bold text-white mt-1 mb-0 font-monospace" id="metric-services">{{ stats.services_detected }}</h2>
+                </div>
+                <div class="p-2 bg-surface-elevated text-primary rounded-3">
+                    <i class="bi bi-cpu-fill fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Identified protocol banners</div>
+        </div>
+    </div>
+
+    <!-- High Risk Findings -->
+    <div class="col-6 col-md-4 col-xl-4">
+        <div class="cyber-card p-3 h-100 border-start border-danger border-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-danger text-uppercase fw-bold">High Risk Findings</div>
+                    <h2 class="fw-bold text-danger mt-1 mb-0 font-monospace" id="metric-high-risk">{{ stats.high_risk }}</h2>
+                </div>
+                <div class="p-2 bg-danger-subtle text-danger rounded-3">
+                    <i class="bi bi-shield-x fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Critical issues (e.g., Telnet, cleartext protocols)</div>
+        </div>
+    </div>
+
+    <!-- Medium Risk Findings -->
+    <div class="col-6 col-md-4 col-xl-4">
+        <div class="cyber-card p-3 h-100 border-start border-warning border-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-warning text-uppercase fw-bold">Medium Risk Findings</div>
+                    <h2 class="fw-bold text-warning mt-1 mb-0 font-monospace" id="metric-med-risk">{{ stats.medium_risk }}</h2>
+                </div>
+                <div class="p-2 bg-warning-subtle text-warning rounded-3">
+                    <i class="bi bi-shield-slash fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Potential exposures (e.g., FTP, wide attack surface)</div>
+        </div>
+    </div>
+
+    <!-- Low Risk Findings -->
+    <div class="col-6 col-md-4 col-xl-4">
+        <div class="cyber-card p-3 h-100 border-start border-info border-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-xs text-info text-uppercase fw-bold">Low / Info Risk</div>
+                    <h2 class="fw-bold text-info mt-1 mb-0 font-monospace" id="metric-low-risk">{{ stats.low_risk + stats.info_risk }}</h2>
+                </div>
+                <div class="p-2 bg-info-subtle text-info rounded-3">
+                    <i class="bi bi-info-circle fs-5"></i>
+                </div>
+            </div>
+            <div class="text-xs text-muted mt-2">Informational services (SSH, HTTP, unknown banners)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Chart 1: Risk Distribution -->
+    <div class="col-lg-6">
+        <div class="cyber-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-white mb-0">
+                    <i class="bi bi-pie-chart-fill text-cyan me-2"></i> Risk Distribution
+                </h6>
+                <span class="badge bg-secondary-subtle text-muted text-xs">Rule-Based Matrix</span>
+            </div>
+            <div style="height: 260px; position: relative;">
+                <canvas id="riskDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Port Status -->
+    <div class="col-lg-6">
+        <div class="cyber-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-white mb-0">
+                    <i class="bi bi-bar-chart-fill text-cyan me-2"></i> Port State Distribution
+                </h6>
+                <span class="badge bg-secondary-subtle text-muted text-xs">Empirical Nmap Results</span>
+            </div>
+            <div style="height: 260px; position: relative;">
+                <canvas id="portStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Scan Activity from SQLite -->
+<div class="row">
+    <div class="col-12">
+        <div class="cyber-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-white mb-0">
+                    <i class="bi bi-clock-history text-cyan me-2"></i> Recent Scan Activity
+                </h6>
+                <a href="{{ url_for('reports.history') }}" class="btn btn-outline-cyan btn-sm">
+                    View Full Audit History
+                </a>
+            </div>
+
+            {% if stats.recent_scans %}
+            <div class="table-responsive">
+                <table class="table table-cyber mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Scan ID</th>
+                            <th>Target Host</th>
+                            <th>Scan Profile</th>
+                            <th>Date / Timestamp</th>
+                            <th>Duration</th>
+                            <th>Open Ports</th>
+                            <th>Risk Assessment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in stats.recent_scans %}
+                        <tr>
+                            <td class="font-monospace text-cyan fw-bold">#{{ scan.id }}</td>
+                            <td class="font-monospace text-light">{{ scan.target }}</td>
+                            <td><span class="badge bg-secondary-subtle text-uppercase text-xs">{{ scan.scan_type }}</span></td>
+                            <td class="text-muted text-xs font-monospace">{{ scan.scan_date }}</td>
+                            <td class="font-monospace text-xs">{{ scan.duration }}s</td>
+                            <td>
+                                <span class="badge badge-open font-monospace">{{ scan.open_port_count }} OPEN</span>
+                            </td>
+                            <td>
+                                {% if scan.high_risk_count > 0 %}
+                                    <span class="badge bg-danger">HIGH RISK ({{ scan.high_risk_count }})</span>
+                                {% elif scan.medium_risk_count > 0 %}
+                                    <span class="badge bg-warning text-dark">MEDIUM RISK ({{ scan.medium_risk_count }})</span>
+                                {% elif scan.low_risk_count > 0 %}
+                                    <span class="badge bg-info text-dark">LOW RISK ({{ scan.low_risk_count }})</span>
+                                {% else %}
+                                    <span class="badge bg-success">SECURE / INFO</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('reports.view_report', scan_id=scan.id) }}" class="btn btn-sm btn-outline-light">
+                                    <i class="bi bi-file-earmark-text me-1"></i> Report
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 border border-dashed border-secondary rounded-3">
+                <i class="bi bi-shield-x text-muted display-4"></i>
+                <h6 class="text-white mt-3">No Network Scans Recorded Yet</h6>
+                <p class="text-muted text-sm mb-3">Start your first authorized scan against localhost or private lab targets.</p>
+                <a href="{{ url_for('scanner.network_scanner_page') }}" class="btn btn-cyan btn-sm">
+                    <i class="bi bi-play-circle-fill me-1"></i> Launch First Scan
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    // Initialize Dashboard Charts with actual SQLite metrics
+    document.addEventListener('DOMContentLoaded', () => {
+        const stats = {
+            high: {{ stats.high_risk }},
+            medium: {{ stats.medium_risk }},
+            low: {{ stats.low_risk }},
+            info: {{ stats.info_risk }},
+            ports_open: {{ stats.port_states.open }},
+            ports_closed: {{ stats.port_states.closed }},
+            ports_filtered: {{ stats.port_states.filtered }}
+        };
+        initDashboardCharts(stats);
+    });
+</script>
+{% endblock %}

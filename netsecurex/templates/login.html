@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Analyst Login{% endblock %}
+{% block page_title %}Security Analyst Authentication{% endblock %}
+{% block breadcrumb %}Authentication / Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="cyber-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="avatar bg-cyan-subtle text-cyan rounded-circle p-3 d-inline-flex mb-3">
+                    <i class="bi bi-shield-lock-fill fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">NetSecure<span class="text-cyan">X</span></h3>
+                <p class="text-muted text-sm">Network Security Assessment & Cybersecurity Toolkit</p>
+                <div class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-3 text-xs fw-semibold">
+                    <i class="bi bi-exclamation-octagon-fill me-1"></i> AUTHORIZED USE ONLY
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="mb-3">
+                    <label class="form-label text-sm fw-medium text-light" for="username">
+                        <i class="bi bi-person-badge text-cyan me-1"></i> Username
+                    </label>
+                    <input type="text" class="form-control bg-dark border-secondary text-light font-monospace" id="username" name="username" placeholder="Enter username" required autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-sm fw-medium text-light" for="password">
+                        <i class="bi bi-key text-cyan me-1"></i> Password
+                    </label>
+                    <input type="password" class="form-control bg-dark border-secondary text-light font-monospace" id="password" name="password" placeholder="••••••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-cyan w-100 py-2 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-unlock-fill me-2"></i> Authenticate Session
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top border-secondary-subtle">
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-shield-check text-cyan me-2 mt-1"></i>
+                    <div class="text-xs text-muted">
+                        <strong class="text-light">Cryptographic Authentication Standard:</strong><br>
+                        Authentication credentials are verified against salted Werkzeug password hashes. Plaintext passwords are never stored or logged.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

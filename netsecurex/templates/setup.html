@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Initial Administrator Setup{% endblock %}
+{% block page_title %}First-Run Administrator Account Setup{% endblock %}
+{% block breadcrumb %}System Setup / Administrator Provisioning{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="cyber-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="avatar bg-cyan-subtle text-cyan rounded-circle p-3 d-inline-flex mb-3">
+                    <i class="bi bi-shield-plus fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">First-Run Security Setup</h3>
+                <p class="text-muted text-sm">Provision the Primary Security Analyst / Administrator Account</p>
+                <div class="badge bg-warning-subtle text-warning border border-warning-subtle py-1 px-3 text-xs fw-semibold">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> INITIAL SETUP REQUIRED
+                </div>
+            </div>
+
+            <div class="alert alert-secondary bg-dark border-secondary-subtle text-xs mb-4">
+                <i class="bi bi-info-circle-fill text-cyan me-1"></i>
+                <strong>Zero-Hardcoded Credentials Policy:</strong> No preconfigured accounts exist. Enter an administrator username, password, and confirmation below. The password will be hashed using Werkzeug and never stored or logged in plaintext. Once created, this setup workflow is automatically locked.
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.setup') }}">
+                <div class="mb-3">
+                    <label class="form-label text-sm fw-medium text-light" for="username">
+                        <i class="bi bi-person-badge text-cyan me-1"></i> Administrator Username
+                    </label>
+                    <input type="text" class="form-control bg-dark border-secondary text-light font-monospace" id="username" name="username" placeholder="e.g. secadmin" required autofocus minlength="3">
+                    <div class="form-text text-xs text-muted">Minimum 3 alphanumeric characters.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-sm fw-medium text-light" for="password">
+                        <i class="bi bi-key text-cyan me-1"></i> Master Administrator Password
+                    </label>
+                    <input type="password" class="form-control bg-dark border-secondary text-light font-monospace" id="password" name="password" placeholder="••••••••••••" required minlength="10">
+                    <div class="form-text text-xs text-muted">
+                        Must be at least 10 characters and achieve at least <strong>MEDIUM</strong> strength (uppercase, lowercase, numbers, or symbols).
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-sm fw-medium text-light" for="confirm_password">
+                        <i class="bi bi-check2-circle text-cyan me-1"></i> Confirm Password
+                    </label>
+                    <input type="password" class="form-control bg-dark border-secondary text-light font-monospace" id="confirm_password" name="confirm_password" placeholder="••••••••••••" required minlength="10">
+                </div>
+
+                <button type="submit" class="btn btn-cyan w-100 py-2.5 d-flex align-items-center justify-content-center fw-bold">
+                    <i class="bi bi-shield-lock-fill me-2"></i> Create Administrator Account & Lock Setup
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

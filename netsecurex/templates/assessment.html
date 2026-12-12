@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Security Assessment Engine{% endblock %}
+{% block page_title %}Rule-Based Security Assessment Engine{% endblock %}
+{% block breadcrumb %}Security / Security Assessment{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="cyber-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold text-white mb-1">
+                        <i class="bi bi-shield-check text-cyan me-2"></i> Deterministic Security Rule Engine
+                    </h6>
+                    <p class="text-muted text-xs mb-0">
+                        Evaluates empirical network telemetry against defense-in-depth rules: Asset &rarr; Threat &rarr; Security Concern &rarr; Impact &rarr; Risk &rarr; Hardening.
+                    </p>
+                </div>
+                <button id="runAssessmentBtn" class="btn btn-cyan btn-sm">
+                    <i class="bi bi-shield-play-fill me-1"></i> Audit Localhost Rules
+                </button>
+            </div>
+
+            <div class="alert alert-secondary bg-surface-elevated border-secondary-subtle text-xs mb-4">
+                <i class="bi bi-info-circle-fill text-cyan me-1"></i>
+                <strong>Educational Methodology Disclaimer:</strong> Risk classification is a basic rule-based assessment for educational purposes. It highlights architectural concerns without fabricating CVSS scores or unverified CVE exploit claims.
+            </div>
+
+            <!-- Findings Accordion / Cards Container -->
+            <div id="findingsContainer">
+                <div class="text-center py-5 border border-dashed border-secondary rounded-3 text-muted text-xs">
+                    Run an audit against localhost or select a scan from Scan History to inspect rule evaluations.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('runAssessmentBtn');
+    const container = document.getElementById('findingsContainer');
+
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-cyan mb-2"></div>
+                <div class="text-white text-sm">Evaluating Security Assessment Rules...</div>
+            </div>
+        `;
+
+        try {
+            const resp = await fetch('/api/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    target: '127.0.0.1',
+                    scan_type: 'quick',
+                    authorization_confirmed: true
+                })
+            });
+            const data = await resp.json();
+
+            if (data.assessment && data.assessment.findings && data.assessment.findings.length > 0) {
+                let html = '<div class="row g-3">';
+                data.assessment.findings.forEach(f => {
+                    let riskBadge = 'bg-info text-dark';
+                    let borderCol = 'border-info';
+                    if (f.risk_level === 'HIGH') {
+                        riskBadge = 'bg-danger';
+                        borderCol = 'border-danger';
+                    } else if (f.risk_level === 'MEDIUM') {
+                        riskBadge = 'bg-warning text-dark';
+                        borderCol = 'border-warning';
+                    } else if (f.risk_level === 'INFORMATIONAL') {
+                        riskBadge = 'bg-secondary';
+                        borderCol = 'border-secondary';
+                    }
+
+                    html += `
+                        <div class="col-md-6">
+                            <div class="cyber-card p-4 h-100 border-start ${borderCol} border-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-dark border border-secondary font-monospace text-cyan">${f.finding_id}</span>
+                                    <span class="badge ${riskBadge} font-monospace">${f.risk_level}</span>
+                                </div>
+                                <h6 class="text-white fw-bold mb-2">${f.title}</h6>
+                                <div class="text-xs text-muted mb-2"><strong>Asset:</strong> <span class="text-light">${f.asset}</span></div>
+                                <div class="p-2 bg-dark rounded border border-secondary-subtle font-monospace text-xs text-muted mb-2">
+                                    <strong>Evidence:</strong> ${f.evidence}
+                                </div>
+                                <div class="text-xs text-light mb-2">
+                                    <strong class="text-warning">Security Concern:</strong> ${f.security_concern}
+                                </div>
+                                <div class="text-xs text-light mb-3">
+                                    <strong class="text-danger">Potential Impact:</strong> ${f.potential_impact}
+                                </div>
+                                <div class="p-2 bg-surface-elevated rounded border border-success-subtle text-xs text-emerald">
+                                    <strong><i class="bi bi-shield-check me-1"></i> Recommendation:</strong> ${f.recommendation}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = `
+                    <div class="text-center py-5 border border-dashed border-secondary rounded-3 text-muted text-xs">
+                        <i class="bi bi-shield-fill-check text-success fs-1 mb-2 d-block"></i>
+                        No critical rule violations detected on target. System baseline satisfies initial scan constraints.
+                    </div>
+                `;
+            }
+        } catch (e) {
+            container.innerHTML = `<div class="alert alert-danger text-xs">Assessment evaluation error: ${e.message}</div>`;
+        } finally {
+            btn.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

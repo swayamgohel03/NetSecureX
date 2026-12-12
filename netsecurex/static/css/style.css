@@ -1,0 +1,180 @@
+/* NetSecureX — Cybersecurity Dark Theme */
+:root {
+    --bg-dark: #0b0f19;
+    --surface: #111827;
+    --surface-elevated: #1f2937;
+    --surface-card: #162032;
+    --border-color: #374151;
+    --cyan: #06b6d4;
+    --cyan-hover: #0891b2;
+    --cyan-subtle: rgba(6, 182, 212, 0.15);
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #ef4444;
+}
+
+body {
+    background-color: var(--bg-dark);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #e2e8f0;
+}
+
+/* Sidebar */
+#sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background-color: var(--surface);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+.bg-surface {
+    background-color: var(--surface) !important;
+}
+
+.bg-surface-elevated {
+    background-color: var(--surface-elevated) !important;
+}
+
+.bg-surface-card {
+    background-color: var(--surface-card) !important;
+}
+
+.border-secondary-subtle {
+    border-color: var(--border-color) !important;
+}
+
+.text-cyan {
+    color: var(--cyan) !important;
+}
+
+.bg-cyan-subtle {
+    background-color: var(--cyan-subtle) !important;
+}
+
+.btn-cyan {
+    background-color: var(--cyan);
+    color: #04121a;
+    font-weight: 600;
+    border: none;
+}
+
+.btn-cyan:hover {
+    background-color: var(--cyan-hover);
+    color: #ffffff;
+}
+
+.btn-outline-cyan {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.btn-outline-cyan:hover {
+    background-color: var(--cyan);
+    color: #04121a;
+}
+
+.sidebar-nav .nav-link {
+    color: #94a3b8;
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.sidebar-nav .nav-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-nav .nav-link.active {
+    color: #ffffff;
+    background-color: var(--cyan-subtle);
+    border-left: 3px solid var(--cyan);
+}
+
+.text-xs {
+    font-size: 0.75rem;
+}
+
+.text-sm {
+    font-size: 0.875rem;
+}
+
+.font-monospace {
+    font-family: 'JetBrains Mono', monospace !important;
+}
+
+/* Cyber Metric Cards */
+.cyber-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cyber-card:hover {
+    border-color: #4b5563;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Badge styling */
+.badge-open {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-closed {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-filtered {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* Tables */
+.table-cyber {
+    --bs-table-bg: transparent;
+    --bs-table-color: #cbd5e1;
+    --bs-table-border-color: var(--border-color);
+}
+
+.table-cyber th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    background-color: rgba(15, 23, 42, 0.6);
+}
+
+.table-cyber td {
+    vertical-align: middle;
+}
+
+/* Print styling for PDF/Print report */
+@media print {
+    #sidebar, header, .footer, .btn, .no-print {
+        display: none !important;
+    }
+    body, #page-content-wrapper {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+    .cyber-card {
+        border: 1px solid #cccccc !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    .table-cyber {
+        --bs-table-color: #000000 !important;
+        --bs-table-border-color: #cccccc !important;
+    }
+}

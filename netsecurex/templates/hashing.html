@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Cryptographic Hash Generator{% endblock %}
+{% block page_title %}Cryptographic Hash & Digest Generator{% endblock %}
+{% block breadcrumb %}Tools / Hash Generator{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Input Section -->
+    <div class="col-12">
+        <div class="cyber-card p-4">
+            <h6 class="fw-bold text-white mb-2">
+                <i class="bi bi-hash text-cyan me-2"></i> Input Payload
+            </h6>
+            <p class="text-muted text-sm mb-3">
+                Enter plaintext or message content to compute one-way fixed-length cryptographic digests in real time.
+            </p>
+            <div class="mb-3">
+                <textarea id="hashInputText" class="form-control bg-dark border-secondary text-light font-monospace" rows="3" placeholder="Type or paste text payload here... (e.g., NetSecureX_Auth_Token_2026)"></textarea>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-xs text-muted font-monospace">
+                    Character Count: <span id="charCount" class="text-cyan">0</span> bytes
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="clearHashText">
+                    <i class="bi bi-eraser me-1"></i> Clear Input
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Educational Theory Callout -->
+    <div class="col-12">
+        <div class="alert alert-secondary bg-surface-card border-secondary-subtle p-3 mb-0">
+            <div class="d-flex align-items-start">
+                <i class="bi bi-mortarboard-fill text-cyan fs-4 me-3 mt-1"></i>
+                <div class="text-xs text-muted">
+                    <strong class="text-white text-sm d-block mb-1">Cryptographic Principles: Hashing vs. Encryption</strong>
+                    Hashing is a one-way mathematical transformation that produces a fixed-length digest from variable-length input. 
+                    Hashing is fundamentally different from encryption because a cryptographic hash is not intended to be reversed or decrypted.
+                    <span class="d-block mt-1 text-warning fw-semibold">
+                        <i class="bi bi-shield-exclamation me-1"></i> Note: Standard fast hashes (like SHA-256) must NOT be used alone for password storage; modern password storage requires salted, memory-hard algorithms (Argon2, bcrypt, PBKDF2).
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hash Result Cards -->
+    <div class="col-12">
+        <div class="row g-3" id="hashCardsContainer">
+            <!-- MD5 Card -->
+            <div class="col-md-6">
+                <div class="cyber-card p-4 h-100 border-start border-danger border-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-white mb-0 font-monospace">MD5</h6>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-xs">LEGACY / INSECURE</span>
+                    </div>
+                    <div class="input-group my-2">
+                        <input type="text" id="hash-MD5" class="form-control bg-dark border-secondary text-cyan font-monospace text-xs" readonly value="d41d8cd98f00b204e9800998ecf8427e">
+                        <button class="btn btn-outline-cyan btn-sm copy-btn" data-target="hash-MD5" type="button" title="Copy digest">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                    <p class="text-muted text-xs mb-1">
+                        <strong>Educational Note:</strong> Legacy hash algorithm. Not recommended for security-sensitive integrity or password storage.
+                    </p>
+                    <div class="text-xs text-secondary font-monospace">Output Size: 128 bits (32 hex characters)</div>
+                </div>
+            </div>
+
+            <!-- SHA-1 Card -->
+            <div class="col-md-6">
+                <div class="cyber-card p-4 h-100 border-start border-warning border-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-white mb-0 font-monospace">SHA-1</h6>
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle text-xs">LEGACY / DEPRECATED</span>
+                    </div>
+                    <div class="input-group my-2">
+                        <input type="text" id="hash-SHA-1" class="form-control bg-dark border-secondary text-cyan font-monospace text-xs" readonly value="da39a3ee5e6b4b0d3255bfef95601890afd80709">
+                        <button class="btn btn-outline-cyan btn-sm copy-btn" data-target="hash-SHA-1" type="button" title="Copy digest">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                    <p class="text-muted text-xs mb-1">
+                        <strong>Educational Note:</strong> Legacy algorithm. Not recommended for modern security applications.
+                    </p>
+                    <div class="text-xs text-secondary font-monospace">Output Size: 160 bits (40 hex characters)</div>
+                </div>
+            </div>
+
+            <!-- SHA-256 Card -->
+            <div class="col-md-6">
+                <div class="cyber-card p-4 h-100 border-start border-success border-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-white mb-0 font-monospace">SHA-256</h6>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle text-xs">MODERN / SECURE</span>
+                    </div>
+                    <div class="input-group my-2">
+                        <input type="text" id="hash-SHA-256" class="form-control bg-dark border-secondary text-cyan font-monospace text-xs" readonly value="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855">
+                        <button class="btn btn-outline-cyan btn-sm copy-btn" data-target="hash-SHA-256" type="button" title="Copy digest">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                    <p class="text-muted text-xs mb-1">
+                        <strong>Educational Note:</strong> Modern cryptographic hash from the SHA-2 family.
+                    </p>
+                    <div class="text-xs text-secondary font-monospace">Output Size: 256 bits (64 hex characters)</div>
+                </div>
+            </div>
+
+            <!-- SHA-512 Card -->
+            <div class="col-md-6">
+                <div class="cyber-card p-4 h-100 border-start border-success border-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-white mb-0 font-monospace">SHA-512</h6>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle text-xs">MODERN / HIGH-STRENGTH</span>
+                    </div>
+                    <div class="input-group my-2">
+                        <input type="text" id="hash-SHA-512" class="form-control bg-dark border-secondary text-cyan font-monospace text-xs" readonly value="cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e">
+                        <button class="btn btn-outline-cyan btn-sm copy-btn" data-target="hash-SHA-512" type="button" title="Copy digest">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                    <p class="text-muted text-xs mb-1">
+                        <strong>Educational Note:</strong> Modern cryptographic hash from the SHA-2 family.
+                    </p>
+                    <div class="text-xs text-secondary font-monospace">Output Size: 512 bits (128 hex characters)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/hashing.js') }}"></script>
+{% endblock %}

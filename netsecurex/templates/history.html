@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Scan History & Audits{% endblock %}
+{% block page_title %}Audit History & Assessment Records{% endblock %}
+{% block breadcrumb %}Audit Records / Scan History{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="cyber-card p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h6 class="fw-bold text-white mb-1">
+                        <i class="bi bi-clock-history text-cyan me-2"></i> Historical Network Assessments
+                    </h6>
+                    <p class="text-muted text-xs mb-0">
+                        Persisted scan telemetry, host discovery logs, and risk assessments stored in SQLite.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <input type="text" id="historySearch" class="form-control form-control-sm bg-dark border-secondary text-light font-monospace" placeholder="Filter by target or ID...">
+                    <select id="riskFilter" class="form-select form-select-sm bg-dark border-secondary text-light">
+                        <option value="all">All Risks</option>
+                        <option value="high">High Risk Only</option>
+                        <option value="medium">Medium Risk</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-cyber mb-0 align-middle" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Scan ID</th>
+                            <th>Target Host</th>
+                            <th>Profile</th>
+                            <th>Audit Date</th>
+                            <th>Duration</th>
+                            <th>Hosts</th>
+                            <th>Open Ports</th>
+                            <th>Risk Assessment Summary</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        {% if scans %}
+                            {% for s in scans %}
+                            <tr class="history-row" data-target="{{ s.target }}" data-risk="{% if s.high_risk_count > 0 %}high{% elif s.medium_risk_count > 0 %}medium{% else %}low{% endif %}">
+                                <td class="font-monospace text-cyan fw-bold">#{{ s.id }}</td>
+                                <td class="font-monospace text-light">{{ s.target }}</td>
+                                <td><span class="badge bg-secondary-subtle text-uppercase text-xs">{{ s.scan_type }}</span></td>
+                                <td class="font-monospace text-xs text-muted">{{ s.scan_date }}</td>
+                                <td class="font-monospace text-xs">{{ s.duration }}s</td>
+                                <td class="font-monospace text-xs">{{ s.host_count }}</td>
+                                <td>
+                                    <span class="badge badge-open font-monospace">{{ s.open_port_count }} OPEN</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        {% if s.high_risk_count > 0 %}
+                                            <span class="badge bg-danger text-xs font-monospace">H: {{ s.high_risk_count }}</span>
+                                        {% endif %}
+                                        {% if s.medium_risk_count > 0 %}
+                                            <span class="badge bg-warning text-dark text-xs font-monospace">M: {{ s.medium_risk_count }}</span>
+                                        {% endif %}
+                                        {% if s.low_risk_count > 0 %}
+                                            <span class="badge bg-info text-dark text-xs font-monospace">L: {{ s.low_risk_count }}</span>
+                                        {% endif %}
+                                        {% if s.high_risk_count == 0 and s.medium_risk_count == 0 and s.low_risk_count == 0 %}
+                                            <span class="badge bg-success-subtle text-success text-xs font-monospace">SECURE</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('reports.view_report', scan_id=s.id) }}" class="btn btn-outline-cyan" title="View Full Report">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </a>
+                                        <button class="btn btn-outline-danger delete-scan-btn" data-id="{{ s.id }}" title="Delete Record">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="9" class="text-center py-5 text-muted text-xs">
+                                    No scans logged yet. Initiate an assessment from the Network Scanner.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const search = document.getElementById('historySearch');
+    const riskFilter = document.getElementById('riskFilter');
+    const rows = document.querySelectorAll('.history-row');
+
+    function applyFilter() {
+        const query = search.value.toLowerCase().trim();
+        const selectedRisk = riskFilter.value;
+
+        rows.forEach(r => {
+            const target = r.getAttribute('data-target').toLowerCase();
+            const text = r.innerText.toLowerCase();
+            const risk = r.getAttribute('data-risk');
+
+            const matchesQuery = !query || target.includes(query) || text.includes(query);
+            const matchesRisk = selectedRisk === 'all' || risk === selectedRisk;
+
+            if (matchesQuery && matchesRisk) {
+                r.style.display = '';
+            } else {
+                r.style.display = 'none';
+            }
+        });
+    }
+
+    search.addEventListener('input', applyFilter);
+    riskFilter.addEventListener('change', applyFilter);
+
+    // Delete Scan handler
+    document.querySelectorAll('.delete-scan-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const scanId = btn.getAttribute('data-id');
+            if (confirm(`Are you sure you want to delete scan #${scanId} from the database?`)) {
+                try {
+                    const resp = await fetch(`/api/scans/${scanId}`, { method: 'DELETE' });
+                    if (resp.ok) {
+                        btn.closest('tr').remove();
+                    }
+                } catch (err) {
+                    alert('Error deleting scan: ' + err.message);
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

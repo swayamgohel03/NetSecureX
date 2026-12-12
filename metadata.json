@@ -1,0 +1,6 @@
+{
+  "name": "NetSecureX - Network Security Assessment & Cybersecurity Toolkit",
+  "description": "Analyze. Assess. Secure. A comprehensive cybersecurity assessment toolkit featuring Nmap port scanning, host discovery, service analysis, rule-based risk assessment, password analysis, and cryptographic hashing for authorized lab environments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

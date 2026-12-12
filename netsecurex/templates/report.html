@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Security Assessment Report #{{ scan.id }}{% endblock %}
+{% block page_title %}Security Assessment Report #{{ scan.id }}{% endblock %}
+{% block breadcrumb %}Audit Records / Report #{{ scan.id }}{% endblock %}
+
+{% block action_button %}
+<button onclick="window.print()" class="btn btn-outline-cyan btn-sm">
+    <i class="bi bi-printer-fill me-1"></i> Print / Save as PDF
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Printable Report Document Card -->
+        <div class="cyber-card p-4 p-md-5 mb-4 bg-surface-card">
+            <!-- Report Header -->
+            <div class="d-flex justify-content-between align-items-start border-bottom border-secondary-subtle pb-4 mb-4">
+                <div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-shield-check text-cyan fs-3 me-2"></i>
+                        <h3 class="fw-bold text-white mb-0">NetSecure<span class="text-cyan">X</span></h3>
+                    </div>
+                    <h5 class="text-light fw-bold">Comprehensive Network Security Assessment Report</h5>
+                    <div class="text-muted text-xs font-monospace">Document Reference: NSX-RPT-{{ "%05d"|format(scan.id) }}</div>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 text-xs fw-bold">
+                        AUTHORIZED LAB ASSESSMENT
+                    </span>
+                    <div class="text-xs text-muted font-monospace mt-2">Audit Timestamp: {{ scan.scan_date }}</div>
+                </div>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="mb-4">
+                <h6 class="text-cyan fw-bold text-uppercase text-xs tracking-wider mb-2">1. Executive Summary & Assessment Scope</h6>
+                <div class="p-3 bg-dark rounded border border-secondary-subtle">
+                    <div class="row g-3 text-sm">
+                        <div class="col-md-3">
+                            <span class="text-muted text-xs d-block">Target Asset:</span>
+                            <strong class="font-monospace text-white">{{ scan.target }}</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted text-xs d-block">Scan Profile:</span>
+                            <span class="badge bg-secondary text-uppercase">{{ scan.scan_type }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted text-xs d-block">Execution Duration:</span>
+                            <span class="font-monospace text-cyan">{{ scan.duration }} seconds</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted text-xs d-block">Overall Risk Level:</span>
+                            {% if scan.high_risk_count > 0 %}
+                                <span class="badge bg-danger font-monospace">ELEVATED (HIGH)</span>
+                            {% elif scan.medium_risk_count > 0 %}
+                                <span class="badge bg-warning text-dark font-monospace">MODERATE</span>
+                            {% else %}
+                                <span class="badge bg-success font-monospace">SATISFACTORY</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Methodology -->
+            <div class="mb-4">
+                <h6 class="text-cyan fw-bold text-uppercase text-xs tracking-wider mb-2">2. Assessment Methodology</h6>
+                <p class="text-muted text-sm leading-relaxed mb-0">
+                    The assessment was conducted using automated network discovery and banner reconnaissance (Nmap engine), followed by rule-based heuristic threat modeling. Target scopes are strictly constrained to authorized RFC 1918 private IPv4 subnets and localhost boundaries. Findings represent observed service configurations evaluated against defense-in-depth security principles.
+                </p>
+            </div>
+
+            <!-- Discovered Hosts & Ports Table -->
+            <div class="mb-4">
+                <h6 class="text-cyan fw-bold text-uppercase text-xs tracking-wider mb-2">3. Discovered Network Sockets & Services</h6>
+                <div class="table-responsive">
+                    <table class="table table-cyber mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Port / Proto</th>
+                                <th>State</th>
+                                <th>Service Name</th>
+                                <th>Software Product & Version Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if ports %}
+                                {% for p in ports %}
+                                <tr>
+                                    <td class="font-monospace text-cyan fw-bold">{{ p.port_number }}/{{ p.protocol }}</td>
+                                    <td><span class="badge badge-open text-uppercase text-xs">{{ p.state }}</span></td>
+                                    <td class="text-light fw-medium">{{ p.service_name }}</td>
+                                    <td class="text-xs font-monospace text-muted">
+                                        {{ [p.product, p.version, p.extra_info]|select|join(' ') or 'Standard Service Banner' }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-3 text-muted text-xs">No open TCP ports detected on target.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Security Findings -->
+            <div class="mb-4">
+                <h6 class="text-cyan fw-bold text-uppercase text-xs tracking-wider mb-2">4. Rule-Based Security Findings</h6>
+                {% if findings %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for f in findings %}
+                        <div class="p-3 bg-dark rounded border {% if f.risk_level == 'HIGH' %}border-danger{% elif f.risk_level == 'MEDIUM' %}border-warning{% else %}border-secondary{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="font-monospace text-cyan fw-bold text-xs">{{ f.finding_id }}: {{ f.title }}</span>
+                                <span class="badge {% if f.risk_level == 'HIGH' %}bg-danger{% elif f.risk_level == 'MEDIUM' %}bg-warning text-dark{% else %}bg-secondary{% endif %} text-xs font-monospace">
+                                    {{ f.risk_level }}
+                                </span>
+                            </div>
+                            <div class="text-xs text-muted mb-1"><strong>Asset:</strong> {{ f.asset }} | <strong>Evidence:</strong> <code class="text-light">{{ f.evidence }}</code></div>
+                            <div class="text-xs text-light mb-1"><strong>Security Concern:</strong> {{ f.security_concern }}</div>
+                            <div class="text-xs text-light mb-2"><strong>Potential Impact:</strong> {{ f.potential_impact }}</div>
+                            <div class="p-2 bg-surface rounded text-xs text-emerald border border-secondary-subtle">
+                                <strong>Remediation:</strong> {{ f.recommendation }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success bg-dark border-success-subtle text-xs mb-0">
+                        <i class="bi bi-shield-check me-1"></i> No rule violations or critical exposures detected during this evaluation.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Security Hardening Recommendations -->
+            <div class="mb-4">
+                <h6 class="text-cyan fw-bold text-uppercase text-xs tracking-wider mb-2">5. Strategic Hardening Recommendations</h6>
+                <div class="row g-2">
+                    {% for r in recommendations %}
+                    <div class="col-md-6">
+                        <div class="p-3 bg-dark rounded border border-secondary-subtle h-100">
+                            <span class="badge bg-secondary font-monospace text-xs mb-2">{{ r.finding_id }}</span>
+                            <h6 class="text-white text-xs fw-bold">{{ r.title }}</h6>
+                            <p class="text-muted text-xs mb-0">{{ r.action }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Conclusion & Signoff -->
+            <div class="pt-3 border-top border-secondary-subtle">
+                <h6 class="text-cyan fw-bold text-uppercase text-xs tracking-wider mb-2">6. Assessment Conclusion</h6>
+                <p class="text-muted text-xs leading-relaxed mb-3">
+                    This security audit was completed using authenticated student-level lab diagnostics. Periodic baseline scans, automated vulnerability scanning, and strict adherence to the Principle of Least Privilege are strongly recommended across all network endpoints.
+                </p>
+                <div class="d-flex justify-content-between align-items-center text-xs text-secondary font-monospace pt-2 border-top border-secondary-subtle">
+                    <span>Generated by NetSecureX Toolkit</span>
+                    <span>Auditor: {{ session.get('username', 'Student Analyst') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
